@@ -1,0 +1,11 @@
+services:
+  ocr:
+    image: jaroslavistok/ocr-api:v0.0.6
+    ports:
+      - "127.0.0.1:${EXPOSED_PORT}:8000"
+    networks:
+      - default
+
+networks:
+  default:
+    name: pdf_ocr_default
