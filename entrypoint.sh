@@ -1,4 +1,4 @@
 #!/bin/sh
 set -e
-echo "Starting OCR API on host=$HOST"
-exec uvicorn main:app --host "$HOST" --port "8000"
+echo "Starting OCR API"
+exec uvicorn main:app --host "0.0.0.0" --port "8000"

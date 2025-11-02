@@ -1,4 +1,4 @@
-FROM python:3.12-slim
+FROM --platform=linux/amd64 python:3.12-slim
 
 # system deps for tesseract + pdf2image + pdfplumber (needs poppler + cairo deps)
 RUN apt-get update && \
@@ -25,6 +25,5 @@ RUN pip install --no-cache-dir -r requirements.txt
 COPY main.py /app/main.py
 
 EXPOSE 8000
-ENV HOST=0.0.0.0
 #CMD ["sh", "-c", "uvicorn main:app --host $HOST --port 8000"]
 ENTRYPOINT ["/app/entrypoint.sh"]
