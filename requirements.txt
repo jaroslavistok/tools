@@ -1,8 +1,8 @@
-fastapi
-uvicorn[standard]
-pytesseract
-pdf2image
-Pillow
-pdfplumber
-pydantic
-python-multipart
+fastapi==0.165.2
+uvicorn[standard]==0.56.0
+pytesseract==0.3.13
+Pillow==13.0.0
+pdfplumber==0.11.11
+pydantic==2.14.4
+python-multipart==0.0.34
+ocrmypdf==17.15.1

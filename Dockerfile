@@ -1,10 +1,10 @@
-FROM --platform=linux/amd64 python:3.12-slim
+FROM python:3.12-slim
 
-# system deps for tesseract + pdf2image + pdfplumber (needs poppler + cairo deps)
+# system deps for tesseract + ocrmypdf (ghostscript)
 RUN apt-get update && \
     apt-get install -y --no-install-recommends \
         tesseract-ocr \
-        poppler-utils \
+        tesseract-ocr-slk \
         libjpeg62-turbo \
         zlib1g \
         # below ones help pdfplumber/pillow in some cases

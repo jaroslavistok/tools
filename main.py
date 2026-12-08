@@ -1,29 +1,38 @@
 from fastapi import FastAPI, UploadFile, File, HTTPException
-from typing import Optional
 import io
+import subprocess
+import tempfile
 import pdfplumber
 import pytesseract
-from pdf2image import convert_from_bytes
 from PIL import Image
 
 app = FastAPI(title="OCR API")
 
-def extract_text_from_generated_pdf(pdf_bytes: bytes) -> str:
-    with pdfplumber.open(io.BytesIO(pdf_bytes)) as pdf:
-        texts = []
-        for page in pdf.pages:
-            t = page.extract_text() or ""
-            texts.append(t)
-    return "\n".join(texts).strip()
+def pdf_page_texts(pdf) -> list[str]:
+    with pdfplumber.open(pdf) as doc:
+        return [page.extract_text() or "" for page in doc.pages]
 
 
-def ocr_pdf_bytes(pdf_bytes: bytes, lang: str = "eng") -> str:
-    pages = convert_from_bytes(pdf_bytes, dpi=300)
-    out = []
-    for page in pages:
-        text = pytesseract.image_to_string(page, lang=lang)
-        out.append(text)
-    return "\n".join(out).strip()
+def ocr_pdf_bytes(pdf_bytes: bytes, lang: str, force_ocr: bool, has_text_pages: bool) -> str:
+    with tempfile.TemporaryDirectory() as tmp:
+        src, out, sidecar = f"{tmp}/in.pdf", f"{tmp}/out.pdf", f"{tmp}/out.txt"
+        with open(src, "wb") as f:
+            f.write(pdf_bytes)
+
+        result = subprocess.run(
+            ["ocrmypdf", "-l", lang, "--force-ocr" if force_ocr else "--skip-text",
+             "--rotate-pages", "--deskew", "--output-type", "pdf", "--optimize", "0",
+             "--sidecar", sidecar, src, out],
+            capture_output=True, text=True,
+        )
+        if result.returncode != 0:
+            raise RuntimeError(result.stderr.strip()[-500:])
+
+        # sidecar contains only OCR'd pages, so mixed PDFs are read from the output PDF
+        if has_text_pages:
+            return "\n".join(pdf_page_texts(out)).strip()
+        with open(sidecar, encoding="utf-8") as f:
+            return f.read().replace("\f", "\n").strip()
 
 
 def ocr_image_bytes(image_bytes: bytes, lang: str = "eng") -> str:
@@ -32,34 +41,35 @@ def ocr_image_bytes(image_bytes: bytes, lang: str = "eng") -> str:
 
 
 @app.post("/ocr-upload")
-async def ocr_upload(
+def ocr_upload(
     file: UploadFile = File(...),
     lang: str = "eng",
     force_ocr: bool = False,
 ):
     filename = (file.filename or "uploaded").lower()
-    file_bytes = await file.read()
+    file_bytes = file.file.read()
 
     if not file_bytes:
         raise HTTPException(status_code=400, detail="Empty file")
 
     if filename.endswith(".pdf"):
+        pages = []
         if not force_ocr:
             try:
-                text = extract_text_from_generated_pdf(file_bytes)
-            except Exception as e:
-                text = ""
+                pages = pdf_page_texts(io.BytesIO(file_bytes))
+            except Exception:
+                pass
 
-            if text:
+            if pages and all(p.strip() for p in pages):
                 return {
                     "filename": file.filename,
                     "language": lang,
                     "source": "text",
-                    "text": text,
+                    "text": "\n".join(pages).strip(),
                 }
 
         try:
-            text = ocr_pdf_bytes(file_bytes, lang=lang)
+            text = ocr_pdf_bytes(file_bytes, lang, force_ocr, has_text_pages=any(p.strip() for p in pages))
         except Exception as e:
             raise HTTPException(status_code=500, detail=f"OCR failed: {e}")
 
