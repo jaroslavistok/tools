@@ -7,7 +7,7 @@ Local OCR API for regular and scanned PDFs and images (Tesseract + OCRmyPDF + pd
 Image is multi-arch (amd64 + arm64) since `v0.0.8`.
 
 ```bash
-docker run -d --name ocr-api -p 127.0.0.1:9000:8000 jaroslavistok/ocr-api:v0.0.9
+docker run -d --name ocr-api -p 127.0.0.1:9000:8000 jaroslavistok/ocr-api:v0.0.10
 ```
 
 Or with compose (port from `.env`, `EXPOSED_PORT=9000`):
@@ -48,7 +48,7 @@ Interactive docs: http://127.0.0.1:9000/docs
 | Param | Default | Description |
 |-------|---------|-------------|
 | `file` | – | Uploaded file (multipart form) |
-| `lang` | `eng` | Tesseract language: `eng`, `slk` or `eng+slk` |
+| `lang` | `eng+slk` | Tesseract language: `eng`, `slk` or `eng+slk` |
 | `force_ocr` | `false` | Skip the PDF text layer and always OCR |
 
 ### Response
@@ -56,7 +56,7 @@ Interactive docs: http://127.0.0.1:9000/docs
 ```json
 {
   "filename": "document.pdf",
-  "language": "eng",
+  "language": "eng+slk",
   "source": "text | ocr | ocr-image",
   "text": "..."
 }

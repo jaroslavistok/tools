@@ -43,7 +43,7 @@ def ocr_image_bytes(image_bytes: bytes, lang: str = "eng") -> str:
 @app.post("/ocr-upload")
 def ocr_upload(
     file: UploadFile = File(...),
-    lang: str = "eng",
+    lang: str = "eng+slk",
     force_ocr: bool = False,
 ):
     filename = (file.filename or "uploaded").lower()
