@@ -7,7 +7,7 @@ Local OCR API for regular and scanned PDFs and images (Tesseract + OCRmyPDF + pd
 Image is multi-arch (amd64 + arm64) since `v0.0.8`.
 
 ```bash
-docker run -d --name ocr-api -p 127.0.0.1:9000:8000 jaroslavistok/ocr-api:v0.0.10
+docker run -d --name ocr-api -p 127.0.0.1:9000:8000 jaroslavistok/ocr-api:v0.0.11
 ```
 
 Or with compose (port from `.env`, `EXPOSED_PORT=9000`):
