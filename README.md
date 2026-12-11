@@ -41,6 +41,17 @@ curl -X POST http://127.0.0.1:9000/ocr-upload -F "file=@scan.jpg"
 curl -s -X POST http://127.0.0.1:9000/ocr-upload -F "file=@document.pdf" | jq -r .text
 ```
 
+### Redaction
+
+```bash
+# text lines of every page with their boxes ([x0, top, x1, bottom] in PDF points); scans are OCR'd first
+curl -X POST http://127.0.0.1:9000/lines -F "file=@statement.pdf"
+
+# black out areas returned by /lines; every page is flattened to an image (200 dpi), so the text under a box is gone
+curl -X POST http://127.0.0.1:9000/redact -F "file=@statement.pdf" \
+  -F 'boxes=[{"page": 0, "bbox": [40, 312.5, 560, 324.1]}]' -o redacted.pdf
+```
+
 Interactive docs: http://127.0.0.1:9000/docs
 
 ### Parameters
@@ -64,7 +75,7 @@ Interactive docs: http://127.0.0.1:9000/docs
 
 ## Known limitations
 
-- Images are OCR'd directly by Tesseract: no auto-rotation/deskew, EXIF orientation of phone photos is ignored, multi-page TIFF reads only the first page.
+- Images go through OCRmyPDF like scans (EXIF orientation applied first, every TIFF frame is a page).
 - Installed languages: `eng`, `slk`.
 
 ## Build
